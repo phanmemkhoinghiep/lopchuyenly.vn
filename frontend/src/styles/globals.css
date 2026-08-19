@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === Font faces (Google Fonts loaded từ index.html) === */
+
+:root {
+  color-scheme: light;
+  --navy: #1A365D;
+  --red: #A93226;
+  --paper: #F4E8D6;
+  --paper-dark: #EBDAB9;
+  --paper-deep: #D9C39A;
+  --ink-muted: #6B5B47;
+  --pencil: #9C8B6F;
+}
+
+html, body {
+  background: var(--paper);
+  color: var(--navy);
+  font-family: 'Lora', Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(217, 195, 154, 0.04) 0 2px, transparent 2px 8px),
+    radial-gradient(circle at 30% 20%, rgba(255, 248, 220, 0.6) 0%, transparent 50%);
+  min-height: 100vh;
+}
+
+/* === Utility classes === */
+.masking-tape {
+  position: absolute;
+  background: rgba(255, 235, 170, 0.7);
+  border-left: 1px dashed rgba(156, 139, 111, 0.3);
+  border-right: 1px dashed rgba(156, 139, 111, 0.3);
+  box-shadow: 0 2px 6px rgba(107, 91, 71, 0.15);
+  pointer-events: none;
+}
+
+.font-brush { font-family: 'Permanent Marker', cursive; }
+.font-stamp { font-family: 'Special Elite', monospace; }
+.font-handwriting { font-family: 'Dancing Script', cursive; }
+
+/* === Smooth scroll === */
+html { scroll-behavior: smooth; }
+
+/* === Selection === */
+::selection {
+  background: rgba(169, 50, 38, 0.3);
+  color: var(--navy);
+}
+
+/* === Paper texture card === */
+.paper-texture {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(at 20% 30%, rgba(217, 195, 154, 0.4) 0%, transparent 50%),
+    radial-gradient(at 80% 70%, rgba(217, 195, 154, 0.3) 0%, transparent 50%);
+}
+
+/* === Reduced motion === */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

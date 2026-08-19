@@ -1,0 +1,27 @@
+"""Cấu hình backend từ biến môi trường (.env)."""
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+load_dotenv(BASE_DIR / ".env")
+
+# Google OAuth (Web client trong Google Cloud Console)
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", "http://localhost:8000/auth/callback")
+
+# Drive — dùng OAuth user credentials (refresh_token của admin)
+DRIVE_REFRESH_TOKEN = os.getenv("DRIVE_REFRESH_TOKEN", "")
+DRIVE_ROOT_FOLDER_ID = os.getenv("DRIVE_ROOT_FOLDER_ID", "")
+
+# Session JWT
+JWT_SECRET = os.getenv("JWT_SECRET", "change-me")
+JWT_ALG = "HS256"
+JWT_EXPIRE_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", "72"))
+
+# DB
+DB_PATH = os.getenv("DB_PATH", str(BASE_DIR.parent / "data" / "chuyenly.db"))
+
+# CORS — frontend origin
+FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
