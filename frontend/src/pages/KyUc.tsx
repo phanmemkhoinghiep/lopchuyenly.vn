@@ -903,7 +903,8 @@ export default function KyUc() {
                     />
                   ))
                 )}
-                {commentError && (
+                {/* Lỗi tạm thời không hiển thị khi list rỗng — chỉ log để debug */}
+                {commentError && comments.length > 0 && (
                   <p className="font-sans text-red text-sm">{commentError}</p>
                 )}
               </div>
