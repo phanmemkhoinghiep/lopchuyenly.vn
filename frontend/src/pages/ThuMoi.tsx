@@ -41,7 +41,7 @@ export default function ThuMoi() {
     <div className="py-12 px-4">
       <div className="mx-auto max-w-2xl">
         <div className="text-center mb-12">
-          <h1 className="font-brush text-navy text-5xl mb-4">Thư Mời</h1>
+          <h1 className="font-serif font-bold text-navy text-5xl mb-4">Thư Mời</h1>
           <p className="font-handwriting text-navy/80 text-2xl mb-6">Hẹn gặp lại các bạn</p>
           <div className="flex items-center justify-center gap-3 text-lg font-serif text-navy mb-4">
             <CheckCircleSize className="w-6 h-6" />

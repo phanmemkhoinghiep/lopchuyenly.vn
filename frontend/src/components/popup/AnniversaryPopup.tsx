@@ -83,7 +83,7 @@ export default function AnniversaryPopup({ onClose }: { onClose: () => void }) {
                 </p>
 
                 {/* Line 2: 30 NĂM CÙNG HÒA CA - same font as Ký Ức (Pacifico) */}
-                <h2 className="font-pacifico text-navy text-4xl sm:text-5xl mb-4">
+                <h2 className="font-handwriting italic text-navy text-4xl sm:text-5xl mb-4">
                   30 năm… Cùng hòa ca 1 lần nữa
                 </h2>
 

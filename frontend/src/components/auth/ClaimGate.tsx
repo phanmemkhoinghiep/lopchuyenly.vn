@@ -42,7 +42,7 @@ export default function ClaimGate({ email, onClaimed }: ClaimGateProps) {
       <PaperCard rotate={1} style={{ maxWidth: 'lg', width: '100%', textAlign: 'center' }}>
         <MaskingTape />
         <Stamp>✓ xác nhận danh tính</Stamp>
-        <h2 className="font-brush text-navy text-3xl mb-2">Bạn là ai?</h2>
+        <h2 className="font-serif font-bold text-navy text-3xl mb-2">Bạn là ai?</h2>
         <p className="font-serif text-navy/80 text-sm sm:text-base mb-4 leading-relaxed">
           Chọn tên của bạn trong danh sách lớp để xác nhận danh tính.
         </p>

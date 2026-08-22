@@ -8,7 +8,7 @@ import Stamp from '../components/shared/Stamp';
 
 export default function HeQuyChieu() {
   return (
-    <AuthGate pageTitle="Hệ Quy Chiếu — 44 thành viên">
+    <AuthGate pageTitle="Hệ Quy Chiếu">
       {(_claim: RosterMember) => <HeQuyChieuContent />}
     </AuthGate>
   );
@@ -19,7 +19,7 @@ function HeQuyChieuContent() {
     <div className="py-12 px-4">
       <div className="mx-auto max-w-5xl">
         <div className="text-center mb-12">
-          <h1 className="font-brush text-navy text-5xl mb-4">Hệ Quy Chiếu</h1>
+          <h1 className="font-serif font-bold text-navy text-5xl mb-4">Hệ Quy Chiếu</h1>
           <p className="font-handwriting text-navy/80 text-2xl mb-6">44 thành viên — 1 tập thể</p>
           <p className="font-serif text-ink-muted text-sm">
             THPT Lê Quý Đôn — Hà Đông — Hà Nội • Niên khóa 1993–1996

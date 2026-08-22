@@ -68,7 +68,7 @@ function LoginScreen({ pageTitle, onSignIn }: { pageTitle: string; onSignIn: () 
       <PaperCard rotate={-1} style={{ maxWidth: 'md', width: '100%', textAlign: 'center' }}>
         <MaskingTape />
         <Stamp>✓ khu vực riêng</Stamp>
-        <h2 className="font-brush text-navy text-3xl mb-3">{pageTitle}</h2>
+        <h2 className="font-serif font-bold text-navy text-3xl mb-3">{pageTitle}</h2>
         <p className="font-serif text-navy/80 text-sm sm:text-base mb-6 leading-relaxed">
           Đây là không gian riêng của tập thể Chuyên Lý 93-96. Vui lòng đăng nhập bằng Gmail đã được lớp phê duyệt.
         </p>
@@ -100,7 +100,7 @@ function GuestScreen({ email }: { email: string }) {
       <PaperCard rotate={1} style={{ maxWidth: 'md', width: '100%', textAlign: 'center' }}>
         <MaskingTape />
         <Stamp>✗ không thuộc lớp</Stamp>
-        <h2 className="font-brush text-navy text-3xl mb-3">Bạn là khách</h2>
+        <h2 className="font-serif font-bold text-navy text-3xl mb-3">Bạn là khách</h2>
         <p className="font-serif text-navy/80 text-sm sm:text-base mb-4 leading-relaxed">
           Gmail <strong>{email}</strong> không nằm trong danh sách 44 thành viên lớp Chuyên Lý 93-96.
         </p>

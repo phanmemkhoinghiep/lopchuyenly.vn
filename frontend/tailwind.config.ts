@@ -8,13 +8,18 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ['Lora', 'Playfair Display', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        brush: ['Permanent Marker', 'cursive'],
-        stamp: ['Special Elite', 'monospace'],
-        handwriting: ['Dancing Script', 'cursive'],
-        cursive: ['Caveat', 'Homemade Apple', 'Reenie Beanie', 'cursive'],
-        pacifico: ['Pacifico', 'cursive'],
+        // font-serif / font-sans: VIETNAMESE-SAFE (Lora + Be Vietnam Pro đầy đủ dấu ư/ử/ổ/ẳ)
+        serif: ['Lora', '"Be Vietnam Pro"', 'Georgia', 'serif'],
+        sans: ['"Be Vietnam Pro"', 'Inter', 'system-ui', 'sans-serif'],
+        // font-display: tiêu đề lớn, chỉ dùng cho text thuần ASCII (số, ký tự Latin)
+        brush: ['Permanent Marker', '"Be Vietnam Pro"', 'cursive'],
+        // font-stamp: chỉ dùng cho text ngắn ASCII (số, mã, label)
+        stamp: ['Special Elite', '"Be Vietnam Pro"', 'monospace'],
+        // font-handwriting: VIETNAMESE-SAFE (Be Vietnam Pro có chữ viết tay style)
+        // Cả Dancing Script đều fail ư/ử, nên dùng Be Vietnam Pro italic thay thế
+        handwriting: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+        // font-cursive: VIETNAMESE-SAFE (Be Vietnam Pro)
+        cursive: ['"Be Vietnam Pro"', 'system-ui', 'cursive'],
       },
       colors: {
         navy: '#1A365D',

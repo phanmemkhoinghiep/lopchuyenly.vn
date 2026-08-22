@@ -11,7 +11,7 @@ export default function Button({ variant = 'navy', children, className = '', ...
     navy: 'bg-navy text-paper hover:bg-red',
     red: 'bg-red text-paper hover:bg-red-dark',
     paper: 'bg-paper text-navy hover:bg-paper-dark border border-paper-deep',
-    ghost: 'text-navy hover:text-red underline-offset-2 hover:underline',
+    ghost: 'text-navy hover:text-red',
   };
   return (
     <button

@@ -430,7 +430,7 @@ export default function KyUc() {
     <div className="py-12 px-4">
       <div className="mx-auto max-w-6xl">
         <div className="text-center mb-6">
-          <h1 className="font-pacifico text-navy text-5xl mb-4">Ký Ức</h1>
+          <h1 className="font-serif font-bold text-navy text-5xl mb-4">Ký Ức</h1>
           <p className="font-handwriting text-navy/80 text-2xl">
             Mỗi bức ảnh, một câu chuyện
           </p>
@@ -517,7 +517,7 @@ export default function KyUc() {
             >
               ← Quay lại
             </button>
-            <h2 className="font-brush text-navy text-2xl">
+            <h2 className="font-serif font-bold text-navy text-2xl">
               {activeCollection.name}
             </h2>
             <span className="font-handwriting text-ink-muted text-sm">
@@ -529,7 +529,7 @@ export default function KyUc() {
         {/* Collections grid */}
         {viewMode === 'collections' && (collections.length > 0 || looseCount > 0) && (
           <div className="mb-8">
-            <h2 className="font-brush text-navy text-2xl mb-4">Các Collection</h2>
+            <h2 className="font-serif font-bold text-navy text-2xl mb-4">Các Collection</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {collections.map((col) => (
                 <button
@@ -721,7 +721,7 @@ export default function KyUc() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-brush text-navy text-2xl">Tạo Collection mới</h3>
+              <h3 className="font-serif font-bold text-navy text-2xl">Tạo Collection mới</h3>
               <button
                 type="button"
                 onClick={() => setShowCreateCol(false)}

@@ -45,7 +45,7 @@ export default function InvitationPopup({ onClose }: { onClose: () => void }) {
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-red/10 rounded-full mb-6">
                   <Gift className="w-8 h-8 text-red" />
                 </div>
-                <h2 className="font-brush text-navy text-4xl mb-4">Thư Mời Tham Dự</h2>
+                <h2 className="font-serif font-bold text-navy text-4xl mb-4">Thư Mời Tham Dự</h2>
                 <p className="font-serif text-navy/80 text-lg mb-6">
                   Mời bạn đến tham dự lễ kỷ niệm 30 năm thành lập lớp
                 </p>

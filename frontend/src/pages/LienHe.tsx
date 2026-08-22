@@ -50,7 +50,7 @@ export default function LienHe() {
     <div className="py-16 px-4">
       <div className="mx-auto max-w-5xl">
         <div className="text-center mb-12">
-          <h1 className="font-brush text-navy text-5xl mb-4">Liên Hệ</h1>
+          <h1 className="font-serif font-bold text-navy text-5xl mb-4">Liên Hệ</h1>
           <p className="font-handwriting text-ink-muted text-xl">Kết nối với chúng tôi</p>
         </div>
 

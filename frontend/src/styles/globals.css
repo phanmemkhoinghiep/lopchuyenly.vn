@@ -39,9 +39,12 @@ body {
   pointer-events: none;
 }
 
+/* font-brush: dùng cho text ASCII ngắn. Fallback Be Vietnam Pro cho ký tự ngoài Latin. */
 .font-brush { font-family: 'Permanent Marker', 'Be Vietnam Pro', system-ui, sans-serif; }
+/* font-stamp: dùng cho label/số ASCII. Fallback Be Vietnam Pro. */
 .font-stamp { font-family: 'Special Elite', 'Be Vietnam Pro', monospace; }
-.font-handwriting { font-family: 'Dancing Script', 'Be Vietnam Pro', system-ui, cursive; }
+/* font-handwriting: VIETNAMESE-SAFE — fallback Be Vietnam Pro italic (Dancing Script fail ư/ử/ổ/ẳ). */
+.font-handwriting { font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
 
 /* === Smooth scroll === */
 html { scroll-behavior: smooth; }

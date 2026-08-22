@@ -63,7 +63,7 @@ export default function SuKien() {
 
               {/* Title */}
               <div className="relative z-10 text-center mb-6">
-                <h2 className="font-cursive italic text-navy text-4xl sm:text-5xl leading-none mb-1">
+                <h2 className="font-handwriting italic text-navy text-4xl sm:text-5xl leading-none mb-1">
                   Chuyên Lý 93-96
                 </h2>
                 <h3 className="font-serif font-bold text-navy text-2xl sm:text-3xl tracking-[0.25em] mb-2">
@@ -94,7 +94,7 @@ export default function SuKien() {
                         {item.time}
                       </span>
                     </div>
-                    <p className="font-cursive italic text-navy/80 text-base sm:text-lg">
+                    <p className="font-handwriting italic text-navy/80 text-base sm:text-lg">
                       {item.description}
                     </p>
                   </div>
@@ -512,7 +512,7 @@ function EnvelopeCard({ onOpen }: { onOpen: () => void }) {
               From
             </p>
             <p
-              className="font-cursive italic text-navy text-lg sm:text-xl leading-tight"
+              className="font-handwriting italic text-navy text-lg sm:text-xl leading-tight"
               style={{ textAlign: 'left' }}
             >
               Ban liên lạc lớp
@@ -637,7 +637,7 @@ function EnvelopeCard({ onOpen }: { onOpen: () => void }) {
             <p className="font-stamp text-ink-muted text-[10px] sm:text-xs uppercase tracking-[0.25em] mb-1">
               To
             </p>
-            <p className="font-cursive italic text-navy text-xl sm:text-3xl leading-tight text-center">
+            <p className="font-handwriting italic text-navy text-xl sm:text-3xl leading-tight text-center">
               Gửi đến các bạn
               <br />
               lớp Chuyên Lý

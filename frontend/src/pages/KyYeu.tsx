@@ -235,7 +235,7 @@ function KyYeuContent({ claim }: { claim: RosterMember }) {
     <div className="py-12 px-4">
       <div className="mx-auto max-w-6xl">
         <div className="text-center mb-8">
-          <h1 className="font-pacifico text-navy text-5xl mb-4">Kỷ Yếu</h1>
+          <h1 className="font-serif font-bold text-navy text-5xl mb-4">Kỷ Yếu</h1>
           <p className="font-handwriting text-navy/80 text-2xl mb-4">Thời gian đã làm thay đổi chúng ta như thế nào</p>
           <p className="font-serif text-ink-muted text-sm">Xin chào {claim.name}!</p>
         </div>

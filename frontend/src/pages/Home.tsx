@@ -82,7 +82,7 @@ export default function Home() {
             transition={{ duration: 0.8 }}
           >
             <LogoChuyenLy size={96} className="mx-auto mb-6" />
-            <h1 className="font-brush text-navy text-5xl sm:text-6xl md:text-7xl mb-4">
+            <h1 className="font-serif font-bold text-navy text-5xl sm:text-6xl md:text-7xl mb-4">
               {tokens.event.className}
             </h1>
             <p className="font-handwriting text-navy/80 text-2xl sm:text-3xl mb-6">
