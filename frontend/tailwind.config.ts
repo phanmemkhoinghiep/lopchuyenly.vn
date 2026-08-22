@@ -13,6 +13,8 @@ const config: Config = {
         brush: ['Permanent Marker', 'cursive'],
         stamp: ['Special Elite', 'monospace'],
         handwriting: ['Dancing Script', 'cursive'],
+        cursive: ['Caveat', 'Homemade Apple', 'Reenie Beanie', 'cursive'],
+        pacifico: ['Pacifico', 'cursive'],
       },
       colors: {
         navy: '#1A365D',

@@ -1,10 +1,20 @@
 import { NAMES } from '@/content/roster';
 import { tokens } from '@/styles/tokens';
+import AuthGate from '../components/auth/AuthGate';
+import type { RosterMember } from '@/content/roster';
 import PaperCard from '../components/shared/PaperCard';
 import MaskingTape from '../components/shared/MaskingTape';
 import Stamp from '../components/shared/Stamp';
 
-export default function ThongTinLop() {
+export default function HeQuyChieu() {
+  return (
+    <AuthGate pageTitle="Hệ Quy Chiếu — 44 thành viên">
+      {(_claim: RosterMember) => <HeQuyChieuContent />}
+    </AuthGate>
+  );
+}
+
+function HeQuyChieuContent() {
   return (
     <div className="py-12 px-4">
       <div className="mx-auto max-w-5xl">
@@ -36,7 +46,7 @@ export default function ThongTinLop() {
 
         <div className="text-center mt-8">
           <p className="font-handwriting text-ink-muted text-lg">
-            Còn thiếu tên? Liên hệ lớp trưởng Cao Thế Anh.
+            Các bạn thấy lớp mình có đông không?
           </p>
         </div>
       </div>

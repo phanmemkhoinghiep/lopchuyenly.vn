@@ -3,8 +3,10 @@
  * - Tự đính kèm Authorization header nếu có JWT trong localStorage.
  * - Trả về data hoặc ném Error với message từ server.
  */
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)
-  || 'http://localhost:8008';
+const _DEV = import.meta.env.MODE === 'development';
+// Dev: gọi trực tiếp localhost:8008 (backend router không có prefix).
+// Prod: dùng relative path '/api' (nginx rewrite /api/* → backend). Không dùng origin để tránh double prefix.
+const API_BASE = _DEV ? 'http://localhost:8008' : '';
 const TOKEN_KEY = 'cl_token';
 
 export function getToken(): string | null {
@@ -26,7 +28,7 @@ export class ApiError extends Error {
 
 async function request<T>(
   path: string,
-  init: RequestInit & { isForm?: boolean } = {},
+  init: RequestInit & { isForm?: boolean; headers?: Record<string, string> } = {},
 ): Promise<T> {
   const headers = new Headers(init.headers || {});
   const token = getToken();
@@ -35,7 +37,8 @@ async function request<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  const urlPath = _DEV ? path : `/api${path.startsWith('/api/') ? path.slice(4) : path}`;
+  const res = await fetch(`${API_BASE}${urlPath}`, { ...init, headers });
   const text = await res.text();
   const data = text ? safeJson(text) : null;
   if (!res.ok) {
@@ -51,9 +54,9 @@ function safeJson(s: string): unknown {
 }
 
 export const api = {
-  get: <T>(p: string) => request<T>(p),
-  post: <T>(p: string, body: unknown) =>
-    request<T>(p, { method: 'POST', body: JSON.stringify(body) }),
-  postForm: <T>(p: string, form: FormData) =>
-    request<T>(p, { method: 'POST', body: form, isForm: true }),
+  get: <T>(p: string, init?: { headers?: Record<string, string> }) => request<T>(p, init),
+  post: <T>(p: string, body: unknown, init?: { headers?: Record<string, string> }) =>
+    request<T>(p, { ...(init || {}), method: 'POST', body: JSON.stringify(body) }),
+  postForm: <T>(p: string, form: FormData, init?: { headers?: Record<string, string> }) =>
+    request<T>(p, { ...(init || {}), method: 'POST', body: form, isForm: true }),
 };

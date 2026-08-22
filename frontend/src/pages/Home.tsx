@@ -1,12 +1,73 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { PILLARS, SCHEDULE, TIMELINE } from '@/content';
+import { useEffect, useState } from 'react';
+import { PILLARS } from '@/content';
 import { tokens } from '@/styles/tokens';
-import { AtomLogo, CheckCircle } from '../components/shared/Icons';
+import { ArrowDown } from '../components/shared/Icons';
+import LogoChuyenLy from '../components/shared/LogoChuyenLy';
 import PaperCard from '../components/shared/PaperCard';
 import MaskingTape from '../components/shared/MaskingTape';
-import Stamp from '../components/shared/Stamp';
-import TornEdge from '../components/shared/TornEdge';
+import ChatBubble from '../components/ChatBubble';
+
+const POEM_LINES = [
+  'Có những thanh âm',
+  '... chẳng thể nhòa',
+  'Gọi từ năm tháng...',
+  'thuở rất xa',
+  'Thôi thúc đôi chân',
+  '... ta cất bước',
+  'Ngày về Chuyên Lý...',
+  'rộn tiếng ca',
+];
+
+function TypewriterPoem() {
+  const [lineIdx, setLineIdx] = useState(0);
+  const [charIdx, setCharIdx] = useState(0);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (lineIdx >= POEM_LINES.length) { setDone(true); return; }
+    const line = POEM_LINES[lineIdx];
+    if (charIdx < line.length) {
+      const t = setTimeout(() => setCharIdx((c) => c + 1), 45);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => { setLineIdx((l) => l + 1); setCharIdx(0); }, 700);
+    return () => clearTimeout(t);
+  }, [lineIdx, charIdx]);
+
+  return (
+    <div className="font-handwriting italic text-navy text-2xl sm:text-3xl md:text-4xl leading-relaxed max-w-3xl mx-auto px-4">
+      {POEM_LINES.slice(0, lineIdx).map((line, i) => (
+        <motion.p
+          key={i}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className={`my-2 ${i % 2 === 0 ? 'text-left' : 'text-right'}`}
+        >
+          {line}
+        </motion.p>
+      ))}
+      {lineIdx < POEM_LINES.length && (
+        <p className={`my-2 ${lineIdx % 2 === 0 ? 'text-left' : 'text-right'}`}>
+          {POEM_LINES[lineIdx].slice(0, charIdx)}
+          <span className="inline-block w-[2px] h-[1.2em] bg-navy align-middle animate-pulse ml-0.5" />
+        </p>
+      )}
+      {done && (
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.5, delay: 0.3 }}
+          className="font-stamp not-italic text-red text-sm sm:text-base uppercase tracking-[0.25em] mt-6 text-center"
+        >
+          — Chuyên Lý 93-96 — Mãi hòa ca —
+        </motion.p>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -20,27 +81,26 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <AtomLogo size={80} className="mx-auto mb-6" />
+            <LogoChuyenLy size={96} className="mx-auto mb-6" />
             <h1 className="font-brush text-navy text-5xl sm:text-6xl md:text-7xl mb-4">
               {tokens.event.className}
             </h1>
             <p className="font-handwriting text-navy/80 text-2xl sm:text-3xl mb-6">
-              30 Năm Ký Ức Ùa Về
+              30 năm… Cùng hòa ca 1 lần nữa
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-lg font-serif text-navy mb-8">
               <span>Ngày gặp mặt:</span>
               <span className="font-bold text-red">10.10.2026 • 16:00</span>
             </div>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link to="/thu-moi">
+              <Link to="/su-kien">
                 <button type="button" className="inline-flex items-center gap-2 px-6 py-3 bg-navy text-paper font-serif font-bold rounded hover:bg-red transition-colors" style={{ boxShadow: tokens.shadow.paper }}>
-                  <CheckCircle className="w-5 h-5" />
-                  Xác nhận tham dự
+                  Xem Sự Kiện
                 </button>
               </Link>
-              <Link to="/chuong-trinh">
+              <Link to="/ky-uc">
                 <button type="button" className="inline-flex items-center gap-2 px-6 py-3 bg-paper text-navy font-serif font-bold rounded border border-paper-deep hover:bg-paper-dark transition-colors" style={{ boxShadow: tokens.shadow.paper }}>
-                  Xem chương trình
+                  Xem Ký Ức
                 </button>
               </Link>
             </div>
@@ -48,12 +108,22 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Scroll indicator */}
+      <div className="text-center py-4">
+        <motion.div
+          animate={{ y: [0, 10, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        >
+          <ArrowDown className="w-6 h-6 mx-auto text-ink-muted" />
+        </motion.div>
+      </div>
+
       {/* 3 Pillars */}
-      <section className="py-20 px-4">
+      <section className="py-16 px-4">
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-12">
-            <h2 className="font-brush text-navy text-4xl mb-4">3 Trụ Cột Chủ Đề</h2>
-            <p className="font-handwriting text-ink-muted text-xl">30 năm, 3 giai đoạn, 1 tình bạn</p>
+            <h2 className="font-serif font-bold text-navy text-4xl mb-4">3 Liên Kết Của Chúng Tôi</h2>
+            <p className="font-sans text-ink-muted text-base uppercase tracking-[0.2em]">Vật lý – Âm nhạc – Tình bạn</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {(PILLARS as any[]).map((pillar: any, i: number) => (
@@ -69,9 +139,9 @@ export default function Home() {
                   <div className="text-6xl mb-4" style={{ color: pillar.color }}>
                     {pillar.icon}
                   </div>
-                  <h3 className="font-serif text-navy text-2xl font-bold mb-2">{pillar.title}</h3>
-                  <p className="font-stamp text-red text-sm mb-3 uppercase">{pillar.subtitle}</p>
-                  <p className="font-serif text-navy/80 text-sm leading-relaxed">
+                  <h3 className="font-sans font-bold text-navy text-2xl mb-2">{pillar.title}</h3>
+                  <p className="font-sans text-red text-sm mb-3 uppercase tracking-wider">{pillar.subtitle}</p>
+                  <p className="font-sans text-navy/80 text-sm leading-relaxed">
                     {pillar.description}
                   </p>
                 </PaperCard>
@@ -81,73 +151,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Schedule */}
+      {/* Poem */}
       <section className="py-20 px-4 bg-paper-dark/30">
-        <TornEdge position="top" />
-        <div className="mx-auto max-w-4xl">
-          <div className="text-center mb-12">
-            <h2 className="font-brush text-navy text-4xl mb-4">Chương Trình Ngày Họp</h2>
-            <p className="font-handwriting text-ink-muted text-xl">16:00 – 20:30 • Thứ Bảy, 10.10.2026</p>
-          </div>
-          <div className="space-y-4">
-            {SCHEDULE.map((item, i) => (
-              <motion.div
-                key={item.time}
-                initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.05 }}
-                viewport={{ once: true }}
-                className="flex items-start gap-4 p-4 bg-paper rounded border border-paper-deep"
-                style={{ boxShadow: tokens.shadow.paper }}
-              >
-                <span className="font-stamp text-navy text-sm bg-paper-dark/50 px-3 py-1 rounded">
-                  {item.time}
-                </span>
-                <div className="flex-1">
-                  <h3 className="font-serif text-navy font-bold text-lg mb-1">{item.title}</h3>
-                  <p className="font-handwriting text-ink-muted text-base">{item.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="font-serif font-bold text-navy text-4xl mb-3">Lời Hòa Ca</h2>
+          <p className="font-handwriting text-ink-muted text-xl mb-10">Một bài ca nhỏ cho ngày trở về</p>
+          <TypewriterPoem />
         </div>
-        <TornEdge position="bottom" />
       </section>
 
-      {/* Timeline */}
-      <section className="py-20 px-4">
-        <div className="mx-auto max-w-6xl">
-          <div className="text-center mb-12">
-            <h2 className="font-brush text-navy text-4xl mb-4">Timeline 30 Năm</h2>
-            <p className="font-handwriting text-ink-muted text-xl">Từ 1993 đến 2026</p>
-          </div>
-          <div className="relative">
-            <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-paper-deep transform -translate-x-1/2" />
-            <div className="space-y-12">
-              {TIMELINE.map((item, i) => (
-                <motion.div
-                  key={item.period}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: i * 0.1 }}
-                  viewport={{ once: true }}
-                  className={`flex items-center ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}
-                >
-                  <div className="w-1/2 px-8">
-                    <PaperCard rotate={i % 2 === 0 ? -2 : 2}>
-                      <Stamp>{item.period}</Stamp>
-                      <h3 className="font-serif text-navy text-xl font-bold mb-2">{item.title}</h3>
-                      <p className="font-handwriting text-ink-muted text-base">{item.description}</p>
-                    </PaperCard>
-                  </div>
-                  <div className="absolute left-1/2 w-6 h-6 bg-navy rounded-full transform -translate-x-1/2 border-4 border-paper" style={{ boxShadow: tokens.shadow.stampInk }} />
-                  <div className="w-1/2" />
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <ChatBubble />
     </div>
   );
 }

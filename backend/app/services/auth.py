@@ -153,39 +153,62 @@ def save_drive_refresh_token(token: str) -> None:
 
 
 def upsert_user(claims: dict) -> dict:
-    """Map trực tiếp Gmail → user theo cột `gmail` trong bảng user.
+    """Map Gmail → user. Nếu email không trong 44 thành viên → tạo user guest.
 
     Quy tắc:
-      1. Gmail phải có trong `user.gmail` (admin seed trước).
-      2. Nếu gmail đã bị claim bởi google_id khác → từ chối.
-      3. Ngược lại → set google_id, email, nickname, avatar, register_date, last_login_date.
+      1. Nếu email có trong user.gmail → existing member flow.
+      2. Nếu email KO có → tạo/cập nhật user guest (role='guest', is_active=0).
+      3. Guest user: google_id, email, name, avatar từ Google; nickname = 'Khách'.
     """
     now = time.strftime("%Y-%m-%dT%H:%M:%S")
     with get_db() as db:
         row = db.execute(
             "SELECT * FROM user WHERE gmail = ?", (claims["email"],)
         ).fetchone()
-        if row is None:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Email không thuộc danh sách 44 thành viên lớp.",
+        if row is not None:
+            # Existing member
+            if row["google_id"] and row["google_id"] != claims["google_id"]:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Tài khoản {row['name']} đã được đăng ký bởi Gmail khác.",
+                )
+            first_login = row["register_date"] is None
+            db.execute(
+                """UPDATE user SET google_id = ?, email = ?, nickname = COALESCE(NULLIF(nickname, ''), ?),
+                   avatar_url = ?, register_date = COALESCE(register_date, ?), last_login_date = ?,
+                   is_registered = 1
+                   WHERE id = ?""",
+                (claims["google_id"], claims["email"], claims["name"],
+                 claims["picture"], now, now, row["id"]),
             )
-        if row["google_id"] and row["google_id"] != claims["google_id"]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Tài khoản {row['name']} đã được đăng ký bởi Gmail khác.",
+            user = row_to_dict(db.execute("SELECT * FROM user WHERE id = ?", (row["id"],)).fetchone())
+            user["first_login"] = first_login
+            return user
+
+        # Guest flow: email not in 44-member list
+        # Check if guest user already exists for this google_id
+        guest_row = db.execute(
+            "SELECT * FROM user WHERE google_id = ? AND role = 'guest'", (claims["google_id"],)
+        ).fetchone()
+        if guest_row:
+            # Update existing guest
+            db.execute(
+                """UPDATE user SET email = ?, name = ?, avatar_url = ?, last_login_date = ?
+                   WHERE id = ?""",
+                (claims["email"], claims["name"], claims["picture"], now, guest_row["id"]),
             )
-        first_login = row["register_date"] is None
-        db.execute(
-            """UPDATE user SET google_id = ?, email = ?, nickname = COALESCE(NULLIF(nickname, ''), ?),
-               avatar_url = ?, register_date = COALESCE(register_date, ?), last_login_date = ?,
-               is_registered = 1
-               WHERE id = ?""",
-            (claims["google_id"], claims["email"], claims["name"],
-             claims["picture"], now, now, row["id"]),
+            user = row_to_dict(db.execute("SELECT * FROM user WHERE id = ?", (guest_row["id"],)).fetchone())
+            user["first_login"] = False
+            return user
+
+        # Create new guest
+        cur = db.execute(
+            """INSERT INTO user (name, email, google_id, avatar_url, nickname, role, is_active, register_date, last_login_date)
+               VALUES (?, ?, ?, ?, 'Khách', 'guest', 0, ?, ?)""",
+            (claims["name"], claims["email"], claims["google_id"], claims["picture"], now, now),
         )
-        user = row_to_dict(db.execute("SELECT * FROM user WHERE id = ?", (row["id"],)).fetchone())
-        user["first_login"] = first_login
+        user = row_to_dict(db.execute("SELECT * FROM user WHERE id = ?", (cur.lastrowid,)).fetchone())
+        user["first_login"] = True
         return user
 
 
@@ -201,7 +224,11 @@ def issue_token(user_id: int) -> str:
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> dict:
-    """Dependency: giải mã JWT → trả về user row."""
+    """Dependency: giải mã JWT → trả về user row.
+
+    Guest users (role='guest', is_active=0) được phép pass — chỉ block nếu user không tồn tại.
+    Caller nên check `user.get("role") == "guest"` để restrict nếu cần.
+    """
     if credentials is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Chưa đăng nhập")
     try:
@@ -210,6 +237,6 @@ def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token không hợp lệ")
     with get_db() as db:
         user = row_to_dict(db.execute("SELECT * FROM user WHERE id = ?", (payload["uid"],)).fetchone())
-    if user is None or not user["is_active"]:
+    if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Tài khoản không tồn tại")
     return user

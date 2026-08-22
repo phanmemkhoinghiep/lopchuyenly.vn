@@ -1,28 +1,46 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AtomLogo } from '../shared/Icons';
+import { LogIn, LogOut } from 'lucide-react';
+import LogoChuyenLy from '../shared/LogoChuyenLy';
 import { tokens } from '@/styles/tokens';
+import { useAuth } from '@/lib/auth';
 
 const NAV_ITEMS = [
-  { to: '/', label: '30 Năm' },
-  { to: '/thu-moi', label: 'Thư Mời' },
-  { to: '/chuong-trinh', label: 'Chương Trình' },
+  { to: '/', label: 'Trang chủ' },
+  { to: '/su-kien', label: 'Sự kiện' },
   { to: '/ky-uc', label: 'Ký Ức' },
   { to: '/ky-yeu', label: 'Kỷ Yếu' },
   { to: '/he-quy-chieu', label: 'Hệ Quy Chiếu' },
+  { to: '/lien-he', label: 'Liên Hệ' },
 ];
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const location = useLocation();
+  const { user, loading, signIn, signOutUser } = useAuth();
+
+  const handleLogin = async () => {
+    setAuthError(null);
+    try {
+      await signIn();
+    } catch (e: any) {
+      setAuthError(e?.message || 'Đăng nhập thất bại');
+    }
+  };
+
+  const handleLogout = async () => {
+    if (!confirm('Bạn có chắc muốn đăng xuất không?')) return;
+    await signOutUser();
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full bg-paper/95 border-b border-paper-deep"
       style={{ boxShadow: '0 1px 0 rgba(217, 195, 154, 1), 0 6px 18px -10px rgba(107, 91, 71, 0.35)' }}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[60px] md:h-[72px] flex items-center justify-between gap-2">
         <Link to="/" className="flex items-center gap-2 group shrink-0" onClick={() => setMobileOpen(false)}>
-          <AtomLogo size={32} className="shrink-0" />
+          <LogoChuyenLy size={48} className="shrink-0" />
           <span className="font-serif text-navy text-sm sm:text-base md:text-lg font-bold tracking-wide whitespace-nowrap">
             {tokens.event.className.split(/\s(?=\d)/)[0]}
             <span className="text-base sm:text-xl md:text-2xl text-red ml-1.5">
@@ -52,6 +70,42 @@ export default function Header() {
           ))}
         </nav>
 
+        {/* Login / Logout button */}
+        <div className="hidden md:flex items-center gap-2">
+          {user ? (
+            <>
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-paper-dark/30 rounded">
+                {user.photoURL && (
+                  <img src={user.photoURL} alt="" className="w-6 h-6 rounded-full" />
+                )}
+                <span className="font-serif text-navy text-sm font-bold">
+                  {user.displayName || user.email}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-4 py-2 bg-paper text-navy font-serif font-bold rounded border border-navy/30 hover:bg-paper-dark transition-colors text-sm"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Đăng xuất</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={handleLogin}
+              disabled={loading}
+              className="flex items-center gap-2 px-4 py-2 bg-navy text-paper font-serif font-bold rounded hover:bg-red transition-colors text-sm disabled:opacity-50"
+              style={{ boxShadow: tokens.shadow.paper }}
+              title={authError || 'Đăng nhập bằng Google'}
+            >
+              <LogIn className="w-4 h-4" />
+              <span>{loading ? 'Đang tải...' : 'Đăng nhập'}</span>
+            </button>
+          )}
+        </div>
+
         {/* Mobile menu button */}
         <div className="md:hidden flex items-center gap-2">
           <button
@@ -67,6 +121,12 @@ export default function Header() {
           </button>
         </div>
       </div>
+
+      {authError && (
+        <div className="bg-red/10 border-b border-red/30 text-red text-xs px-4 py-1 text-center">
+          {authError}
+        </div>
+      )}
 
       {/* Mobile nav */}
       <AnimatePresence>
@@ -104,8 +164,28 @@ export default function Header() {
                     {item.label}
                   </Link>
                 ))}
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => { setMobileOpen(false); handleLogout(); }}
+                    className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-3 bg-paper text-navy font-serif font-bold rounded border border-navy/30 hover:bg-paper-dark transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Đăng xuất ({user.displayName || user.email})</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => { setMobileOpen(false); handleLogin(); }}
+                    disabled={loading}
+                    className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-3 bg-navy text-paper font-serif font-bold rounded hover:bg-red transition-colors disabled:opacity-50"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>{loading ? 'Đang tải...' : 'Đăng nhập Google'}</span>
+                  </button>
+                )}
                 <div className="mt-6 px-3">
-                  <p className="font-handwriting text-ink-muted text-base">30 Năm – một lần nữa cùng nhìn lại.</p>
+                  <p className="font-handwriting text-ink-muted text-base">Mãi hòa ca một lần nữa.</p>
                 </div>
               </div>
             </motion.nav>

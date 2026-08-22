@@ -1,5 +1,5 @@
 /**
- * 3 trụ cột chủ đề của kỷ niệm 30 năm.
+ * 3 liên kết của chúng tôi — Vật lý + Âm nhạc + Tình bạn.
  */
 export interface Pillar {
   id: string;
@@ -14,24 +14,24 @@ export const PILLARS: Pillar[] = [
   {
     id: 'gia-toc-ky-uc',
     title: 'Gia Tốc Ký Ức',
-    subtitle: 'Slideshow 30 năm',
-    description: 'Hình ảnh từ những ngày tháng học sinh đến nay. Những kỷ niệm đã đi vào lịch sử của chúng ta.',
-    icon: '⏱️',
+    subtitle: 'Quá khứ tăng tốc',
+    description: 'Từ lớp học cũ đến hôm nay, kỷ niệm cứ tăng tốc theo năm tháng — nhưng ta chọn giữ lại những khoảnh khắc đẹp nhất.',
+    icon: '⚡',
     color: '#A93226',
   },
   {
     id: 'trong-luc-tinh-ban',
     title: 'Trọng Lực Tình Bạn',
-    subtitle: '30 năm vẫn kéo mọi người về một điểm',
-    description: 'Dù mưa nắng dù thời gian trôi qua, tình bạn của lớp chúng ta vẫn như ngày đầu tiên.',
-    icon: '❤️',
+    subtitle: 'Kéo về một điểm',
+    description: 'Dù đi xa đến đâu, tình bạn 30 năm vẫn kéo tất cả về cùng một mái trường, cùng một lớp Chuyên Lý.',
+    icon: '🧲',
     color: '#1A365D',
   },
   {
     id: 'tan-so-vinh-cuu',
     title: 'Tần Số Vĩnh Cửu',
-    subtitle: 'Nhạc thập niên 90',
-    description: 'Những ca khúc đã gắn liền với tuổi trẻ của chúng ta. Hát lại những bài hát năm xưa.',
+    subtitle: 'Cùng hát một bài',
+    description: 'Cùng nhau hát lại những ca khúc thập niên 90 — một tần số chỉ lớp mình mới nghe thấy, mãi không tắt.',
     icon: '🎵',
     color: '#6B5B47',
   },

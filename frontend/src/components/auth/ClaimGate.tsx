@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { RosterMember } from '@/content/roster';
-import { setClaim } from '@/lib/identity';
 import { NAMES } from '@/content/roster';
 import PaperCard from '../shared/PaperCard';
 import MaskingTape from '../shared/MaskingTape';
@@ -8,20 +7,32 @@ import Stamp from '../shared/Stamp';
 import { tokens } from '@/styles/tokens';
 
 interface ClaimGateProps {
+  email: string;
   onClaimed: (member: RosterMember) => void;
 }
 
-export default function ClaimGate({ onClaimed }: ClaimGateProps) {
+export default function ClaimGate({ email, onClaimed }: ClaimGateProps) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<RosterMember | null>(null);
 
+  // Chỉ hiển thị members có gmail khớp với email đăng nhập
   const filtered = NAMES.filter((m) =>
-    m.name.toLowerCase().includes(search.toLowerCase()),
+    m.name.toLowerCase().includes(search.toLowerCase()) &&
+    (m.gmail?.toLowerCase() === email.toLowerCase() || m.gmail === null)
   );
+
+  // Nếu có member có gmail == email thì tự động auto-claim luôn
+  const autoMember = NAMES.find((m) => m.gmail?.toLowerCase() === email.toLowerCase());
+  useEffect(() => {
+    if (autoMember) {
+      onClaimed(autoMember);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleClaim = () => {
     if (selected) {
-      setClaim(selected.gmail || '', selected);
+      // Lưu claim do AuthGate xử lý (key theo email đang đăng nhập)
       onClaimed(selected);
     }
   };

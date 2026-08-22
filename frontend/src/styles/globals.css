@@ -39,9 +39,9 @@ body {
   pointer-events: none;
 }
 
-.font-brush { font-family: 'Permanent Marker', cursive; }
-.font-stamp { font-family: 'Special Elite', monospace; }
-.font-handwriting { font-family: 'Dancing Script', cursive; }
+.font-brush { font-family: 'Permanent Marker', 'Be Vietnam Pro', system-ui, sans-serif; }
+.font-stamp { font-family: 'Special Elite', 'Be Vietnam Pro', monospace; }
+.font-handwriting { font-family: 'Dancing Script', 'Be Vietnam Pro', system-ui, cursive; }
 
 /* === Smooth scroll === */
 html { scroll-behavior: smooth; }

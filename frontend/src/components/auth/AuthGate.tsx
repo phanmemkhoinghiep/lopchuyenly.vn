@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/lib/auth';
-import { getClaimedMember, clearClaim } from '@/lib/identity';
+import { getClaimedMember, setClaim as persistClaim } from '@/lib/identity';
 import type { RosterMember } from '@/content/roster';
 import ClaimGate from './ClaimGate';
 import PaperCard from '../shared/PaperCard';
@@ -15,18 +15,18 @@ interface AuthGateProps {
 }
 
 export default function AuthGate({ pageTitle, children }: AuthGateProps) {
-  const { user, loading, configured, signIn, signOutUser } = useAuth();
-  const [claim, setClaim] = useState<RosterMember | null>(null);
+  const { user, profile, isGuest, loading, configured, signIn } = useAuth();
+  const [claim, setClaimState] = useState<RosterMember | null>(null);
 
   useEffect(() => {
-    setClaim(getClaimedMember(user?.email));
+    setClaimState(getClaimedMember(user?.email));
   }, [user?.email]);
 
   if (!configured) {
     return <DemoBanner />;
   }
 
-  if (loading) {
+  if (loading || (user && !profile)) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <p className="font-handwriting text-ink-muted text-lg">Đang kiểm tra quyền truy cập…</p>
@@ -38,14 +38,26 @@ export default function AuthGate({ pageTitle, children }: AuthGateProps) {
     return <LoginScreen pageTitle={pageTitle} onSignIn={signIn} />;
   }
 
+  if (isGuest) {
+    return <GuestScreen email={user.email || ''} />;
+  }
+
   if (!claim) {
-    return <ClaimGate onClaimed={(m) => setClaim(m)} />;
+    return (
+      <ClaimGate
+        email={user.email || ''}
+        onClaimed={(m) => {
+          // Lưu dưới key email đang đăng nhập (KHÔNG dùng gmail của member vì phần lớn null)
+          persistClaim(user.email || '', m);
+          setClaimState(m);
+        }}
+      />
+    );
   }
 
   return (
     <>
       {typeof children === 'function' ? children(claim) : children}
-      <SignedInBar email={user.email || ''} onSignOut={signOutUser} onClearClaim={() => clearClaim(user.email || '')} />
     </>
   );
 }
@@ -82,30 +94,27 @@ function LoginScreen({ pageTitle, onSignIn }: { pageTitle: string; onSignIn: () 
   );
 }
 
-function SignedInBar({
-  email,
-  onSignOut,
-  onClearClaim,
-}: {
-  email: string;
-  onSignOut: () => void | Promise<void>;
-  onClearClaim: () => void;
-}) {
+function GuestScreen({ email }: { email: string }) {
   return (
-    <div className="border-t border-paper-deep/40 bg-paper-dark/30">
-      <div className="mx-auto max-w-6xl px-4 py-2 flex items-center justify-between gap-3 text-xs">
-        <p className="font-stamp text-ink-muted uppercase tracking-wider truncate">
-          ● Đã đăng nhập: <span className="text-navy font-bold">{email}</span>
+    <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
+      <PaperCard rotate={1} style={{ maxWidth: 'md', width: '100%', textAlign: 'center' }}>
+        <MaskingTape />
+        <Stamp>✗ không thuộc lớp</Stamp>
+        <h2 className="font-brush text-navy text-3xl mb-3">Bạn là khách</h2>
+        <p className="font-serif text-navy/80 text-sm sm:text-base mb-4 leading-relaxed">
+          Gmail <strong>{email}</strong> không nằm trong danh sách 44 thành viên lớp Chuyên Lý 93-96.
         </p>
-        <div className="flex items-center gap-4 shrink-0">
-          <button type="button" onClick={onClearClaim} className="font-sans text-ink-muted hover:text-red underline-offset-2 hover:underline">
-            Chọn lại tên
-          </button>
-          <button type="button" onClick={onSignOut} className="font-sans text-ink-muted hover:text-red underline-offset-2 hover:underline">
-            Đăng xuất
-          </button>
-        </div>
-      </div>
+        <p className="font-serif text-navy/80 text-sm sm:text-base mb-6 leading-relaxed">
+          Bạn có thể xem <strong>Ký Ức</strong> và like ảnh, nhưng không truy cập được mục <strong>Kỷ Yếu</strong> riêng.
+        </p>
+        <a
+          href="/ky-uc"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-navy text-paper font-serif font-bold rounded hover:bg-red transition-colors"
+          style={{ boxShadow: '2px 3px 0 rgba(122, 36, 25, 0.4)' }}
+        >
+          → Về trang Ký Ức
+        </a>
+      </PaperCard>
     </div>
   );
 }

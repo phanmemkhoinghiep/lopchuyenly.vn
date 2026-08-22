@@ -140,3 +140,78 @@ def check_public_readable(file_id: str) -> bool:
         p.get("type") == "anyone" and p.get("role") in ("reader", "commenter", "writer")
         for p in res.get("permissions", [])
     )
+
+
+def list_folder_images(folder_id: str, page_size: int = 200) -> list[dict]:
+    """Liệt kê tất cếảnh/video trong 1 folder (admin đã cấp quyền). Trả về danh sách file info."""
+    svc = get_service()
+    out: list[dict] = []
+    page_token = None
+    q = f"'{folder_id}' in parents and trashed = false and (mimeType contains 'image/' or mimeType contains 'video/')"
+    while True:
+        kwargs = {
+            "q": q,
+            "fields": "nextPageToken,files(id,name,mimeType,size,createdTime,description,imageMediaMetadata)",
+            "pageSize": page_size,
+        }
+        if page_token:
+            kwargs["pageToken"] = page_token
+        res = svc.files().list(**kwargs).execute()
+        out.extend(res.get("files", []))
+        page_token = res.get("nextPageToken")
+        if not page_token:
+            break
+    return out
+
+
+def list_folder_children(parent_id: str, page_size: int = 200) -> list[dict]:
+    """Liệt kê tất cả sub-folder trong 1 folder (trả về metadata folder)."""
+    svc = get_service()
+    out: list[dict] = []
+    page_token = None
+    q = (
+        f"'{parent_id}' in parents and trashed = false and "
+        f"mimeType = 'application/vnd.google-apps.folder'"
+    )
+    while True:
+        kwargs = {
+            "q": q,
+            "fields": "nextPageToken,files(id,name,createdTime)",
+            "pageSize": page_size,
+        }
+        if page_token:
+            kwargs["pageToken"] = page_token
+        res = svc.files().list(**kwargs).execute()
+        out.extend(res.get("files", []))
+        page_token = res.get("nextPageToken")
+        if not page_token:
+            break
+    return out
+
+
+def find_folder_by_name(parent_id: str, name: str) -> str | None:
+    """Tìm sub-folder có tên chính xác (case-insensitive contains). Trả None nếu không có."""
+    sub = name.strip().lower()
+    for child in list_folder_children(parent_id):
+        if child.get("name", "").strip().lower() == sub:
+            return child["id"]
+    return None
+
+
+def member_folder_id(member_name: str) -> str | None:
+    """Tìm folder Drive của 1 thành viên trong KY_YEU_DRIVE_FOLDER_ID theo tên (khớp không dấu hoặc khớp contains)."""
+    from ..core.config import KY_YEU_DRIVE_FOLDER_ID
+    if not KY_YEU_DRIVE_FOLDER_ID:
+        return None
+    target = _strip_accents(member_name).lower()
+    for child in list_folder_children(KY_YEU_DRIVE_FOLDER_ID):
+        if _strip_accents(child.get("name", "")).lower() == target:
+            return child["id"]
+    return None
+
+
+def _strip_accents(s: str) -> str:
+    """Bỏ dấu tiếng Việt + ký tự đặc biệt để so khớp tên folder Drive với tên trong roster."""
+    import unicodedata
+    nfkd = unicodedata.normalize("NFKD", s)
+    return "".join(c for c in nfkd if not unicodedata.combining(c))

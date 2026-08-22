@@ -65,3 +65,68 @@ def add_comment(table: str, item_id: int, body: CommentIn,
     if not body.content.strip():
         raise HTTPException(status_code=400, detail="Nội dung trống")
     return _apply(table, item_id, user["id"], body.content.strip())
+
+
+@router.post("/public-share/{table}/{item_id}")
+def public_share(table: str, item_id: int):
+    """Công khai — chỉ tăng share_count. Không yêu cầu đăng nhập (dùng cho trang Ký Ức)."""
+    if table not in ("photo", "video", "post"):
+        raise HTTPException(status_code=400, detail="table không hợp lệ")
+    with get_db() as db:
+        row = db.execute(f"SELECT share_count FROM {table} WHERE id = ?", (item_id,)).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy mục")
+        new_count = (row["share_count"] or 0) + 1
+        db.execute(f"UPDATE {table} SET share_count = ? WHERE id = ?", (new_count, item_id))
+    return {"share_count": new_count}
+
+
+@router.post("/public-like/{table}/{item_id}")
+def public_like(table: str, item_id: int):
+    """Công khai — like dùng cookie client (không cần đăng nhập). Dùng localStorage fingerprint."""
+    if table not in ("photo", "video", "post"):
+        raise HTTPException(status_code=400, detail="table không hợp lệ")
+    with get_db() as db:
+        row = db.execute(f"SELECT like_count FROM {table} WHERE id = ?", (item_id,)).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy mục")
+        new_count = (row["like_count"] or 0) + 1
+        db.execute(f"UPDATE {table} SET like_count = ? WHERE id = ?", (new_count, item_id))
+    return {"like_count": new_count}
+
+
+class PublicToggleLike(BaseModel):
+    fingerprint: str
+
+
+@router.post("/public-toggle-like/{table}/{item_id}")
+def public_toggle_like(table: str, item_id: int, body: PublicToggleLike):
+    """Công khai — toggle like theo fingerprint (không cần đăng nhập)."""
+    if table not in ("photo", "video", "post"):
+        raise HTTPException(status_code=400, detail="table không hợp lệ")
+    fp = (body.fingerprint or "").strip()
+    if not fp:
+        raise HTTPException(status_code=400, detail="Thiếu fingerprint")
+    with get_db() as db:
+        row = db.execute(
+            f"SELECT like_count, public_likes FROM {table} WHERE id = ?",
+            (item_id,),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy mục")
+        try:
+            likes = json.loads(row["public_likes"] or "[]")
+        except Exception:
+            likes = []
+        if fp in likes:
+            likes.remove(fp)
+            delta = -1
+        else:
+            likes.append(fp)
+            delta = +1
+        new_count = max(0, (row["like_count"] or 0) + delta)
+        db.execute(
+            f"UPDATE {table} SET public_likes = ?, like_count = ? WHERE id = ?",
+            (json.dumps(likes, ensure_ascii=False), new_count, item_id),
+        )
+    return {"liked": fp in likes, "like_count": new_count}

@@ -22,28 +22,46 @@ def login_by_email(payload: dict):
 
     Flow: frontend Firebase popup → nhận user.email → gửi về đây →
     backend lookup trong DB → issue JWT.
+
+    Cho phép guest: nếu email không trong 44 thành viên → trả về user
+    có role='guest', is_active=0 (frontend sẽ render UI khách).
     """
     email = payload.get("email")
+    name = payload.get("name", "")
+    google_id = payload.get("google_id", "")
+    avatar = payload.get("avatar", "")
     if not email:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Thiếu email")
+    import time as _time
+    now = _time.strftime("%Y-%m-%dT%H:%M:%S")
     from ..core.db import get_db, row_to_dict
     with get_db() as db:
         row = db.execute(
             "SELECT * FROM user WHERE gmail = ?", (email,)
         ).fetchone()
-        if row is None:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Email không thuộc danh sách 44 thành viên lớp.",
+        if row is not None:
+            user = row_to_dict(row)
+            # Member: bình thường. Guest đã tồn tại (is_active=0) → reject.
+            if user["role"] == "guest":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Tài khoản khách không thể truy cập.",
+                )
+            if not user["is_active"]:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Tài khoản không hoạt động.",
+                )
+        else:
+            # Tạo guest user
+            cur = db.execute(
+                """INSERT INTO user (name, email, google_id, avatar_url, nickname, role, is_active, register_date, last_login_date)
+                   VALUES (?, ?, ?, ?, 'Khách', 'guest', 0, ?, ?)""",
+                (name or email.split("@")[0], email, google_id, avatar, now, now),
             )
-        user = row_to_dict(row)
-        if not user["is_active"]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Tài khoản không hoạt động.",
-            )
+            user = row_to_dict(db.execute("SELECT * FROM user WHERE id = ?", (cur.lastrowid,)).fetchone())
         token = issue_token(user["id"])
-        return {"token": token, "user": user}
+        return {"token": token, "user": user, "is_guest": user["role"] == "guest"}
 
 
 @router.get("/callback")
