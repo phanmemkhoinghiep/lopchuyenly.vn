@@ -95,7 +95,10 @@ export default function KyUc() {
         setCollections(data.collections || []);
         setLooseCount(data.loose_count || 0);
       })
-      .catch(() => {});
+      .catch((err: any) => {
+        // Không clear error khi chỉ là lỗi tạm thời; chỉ log
+        console.warn('refreshCollections failed:', err?.message || err);
+      });
   };
 
   const refreshGallery = () => {
@@ -109,7 +112,7 @@ export default function KyUc() {
             (data.items || []).map((it) => ({ ...it, comment_count: it.comment_count || 0 })),
           );
         })
-        .catch(() => {});
+        .catch((err: any) => console.warn('refreshGallery collection failed:', err?.message || err));
     } else {
       api.get<{ items?: KyUcItem[]; error?: string } | null>('/kyuc-gallery')
         .then((data) => {
@@ -119,7 +122,7 @@ export default function KyUc() {
             (data.items || []).map((it) => ({ ...it, comment_count: it.comment_count || 0 })),
           );
         })
-        .catch(() => {});
+        .catch((err: any) => console.warn('refreshGallery root failed:', err?.message || err));
     }
   };
 
@@ -206,7 +209,19 @@ export default function KyUc() {
 
   useEffect(() => {
     setLoading(true);
-    refreshCollections();
+    // Load collections grid TRƯỚC (để user thấy ngay nếu có data).
+    // Chỉ fail toàn diện nếu CẢ gallery lẫn collections đều lỗi.
+    api.get<{ collections?: KyUcCollection[]; loose_count?: number; error?: string }>(
+      '/kyuc-collections'
+    )
+      .then((data) => {
+        if (!data) return;
+        if (data.error) setError(data.error);
+        setCollections(data.collections || []);
+        setLooseCount(data.loose_count || 0);
+      })
+      .catch((err: any) => console.warn('collections load failed:', err?.message || err));
+
     api.get<{ items?: KyUcItem[]; error?: string } | null>('/kyuc-gallery')
       .then((data) => {
         if (!data) {
@@ -534,6 +549,7 @@ export default function KyUc() {
                         src={col.thumbnails[0]}
                         alt={col.name}
                         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                       />
                     ) : (
                       <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-0.5">
@@ -543,6 +559,7 @@ export default function KyUc() {
                             src={url}
                             alt={`${col.name} ${i + 1}`}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            onError={(e) => { (e.target as HTMLImageElement).style.opacity = '0.2'; }}
                           />
                         ))}
                       </div>

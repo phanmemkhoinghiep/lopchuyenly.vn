@@ -209,27 +209,38 @@ def kyuc_gallery():
 
 @router.get("/kyuc-collections")
 def kyuc_collections():
-    """Trả danh sách collection (sub-folder) trong KY_UC_DRIVE_FOLDER_ID + thumbnail đầu tiên."""
+    """Trả danh sách collection (sub-folder) trong KY_UC_DRIVE_FOLDER_ID + thumbnail đầu tiên.
+    Mỗi collection fetch ảnh song song để giảm latency."""
+    from concurrent.futures import ThreadPoolExecutor
     from ..core.config import KY_UC_DRIVE_FOLDER_ID
     if not KY_UC_DRIVE_FOLDER_ID:
-        return {"collections": [], "loose_items": [], "error": "Chưa cấu hình KY_UC_DRIVE_FOLDER_ID"}
+        return {"collections": [], "loose_count": 0, "error": "Chưa cấu hình KY_UC_DRIVE_FOLDER_ID"}
     try:
         children = drive.list_folder_children(KY_UC_DRIVE_FOLDER_ID)
     except Exception as e:
-        return {"collections": [], "loose_items": [], "error": str(e)}
+        return {"collections": [], "loose_count": 0, "error": str(e)}
 
-    collections = []
-    for c in children:
-        imgs = drive.list_folder_images(c["id"])
-        thumb_ids = [im["id"] for im in imgs[:4]]
-        collections.append({
+    def _fetch_one(c: dict) -> dict:
+        try:
+            imgs = drive.list_folder_images(c["id"])
+            thumb_ids = [im["id"] for im in imgs[:4]]
+        except Exception:
+            imgs, thumb_ids = [], []
+        return {
             "id": c["id"],
             "name": c.get("name", ""),
             "created_at": c.get("createdTime", ""),
             "image_count": len(imgs),
-            "thumbnails": [f"https://drive.google.com/thumbnail?id={tid}&sz=w200" for tid in thumb_ids],
-        })
-    # Cũng list ảnh/video nằm thẳng ở root (không thuộc collection nào)
+            "thumbnails": [f"https://drive.google.com/thumbnail?id={tid}&sz=w400" for tid in thumb_ids],
+        }
+
+    # Song song fetch ảnh cho mỗi collection
+    with ThreadPoolExecutor(max_workers=min(8, max(1, len(children)))) as pool:
+        collections = list(pool.map(_fetch_one, children))
+    # Sort mới nhất trước
+    collections.sort(key=lambda x: x.get("created_at", "") or "", reverse=True)
+
+    # Ảnh lẻ (nằm thẳng ở root)
     try:
         loose_files = drive.list_folder_images(KY_UC_DRIVE_FOLDER_ID)
     except Exception:
@@ -313,6 +324,8 @@ def kyuc_create_collection(body: CreateCollectionIn,
         if existing:
             return {"id": existing, "name": name, "existed": True}
         new_id = drive.get_or_create_folder(KY_UC_DRIVE_FOLDER_ID, name)
+        # Invalidate list cache để /kyuc-collections thấy folder mới ngay
+        drive.clear_list_cache()
         return {"id": new_id, "name": name, "existed": False}
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e))
@@ -356,6 +369,8 @@ async def kyuc_upload(
                  file_name=excluded.file_name, description=excluded.description""",
             (fid, file.filename, info["mime_type"], description or "", _now()),
         )
+    # Invalidate Drive list cache để /kyuc-collections thấy ảnh mới ngay
+    drive.clear_list_cache()
     return {
         "id": fid,
         "view_url": drive.view_url_for(fid, is_video),

@@ -143,7 +143,14 @@ def check_public_readable(file_id: str) -> bool:
 
 
 def list_folder_images(folder_id: str, page_size: int = 200) -> list[dict]:
-    """Liệt kê tất cếảnh/video trong 1 folder (admin đã cấp quyền). Trả về danh sách file info."""
+    """Liệt kê tất cếảnh/video trong 1 folder (admin đã cấp quyền). Trả về danh sách file info.
+    Cached 60s để giảm Drive API quota + tăng tốc load page."""
+    import time
+    cache_key = ("images", folder_id)
+    now = time.time()
+    cached = _LIST_CACHE.get(cache_key)
+    if cached and now - cached[0] < 60:
+        return cached[1]
     svc = get_service()
     out: list[dict] = []
     page_token = None
@@ -161,11 +168,19 @@ def list_folder_images(folder_id: str, page_size: int = 200) -> list[dict]:
         page_token = res.get("nextPageToken")
         if not page_token:
             break
+    _LIST_CACHE[cache_key] = (now, out)
     return out
 
 
 def list_folder_children(parent_id: str, page_size: int = 200) -> list[dict]:
-    """Liệt kê tất cả sub-folder trong 1 folder (trả về metadata folder)."""
+    """Liệt kê tất cả sub-folder trong 1 folder (trả về metadata folder).
+    Cached 60s để giảm Drive API quota + tăng tốc load page."""
+    import time
+    cache_key = ("children", parent_id)
+    now = time.time()
+    cached = _LIST_CACHE.get(cache_key)
+    if cached and now - cached[0] < 60:
+        return cached[1]
     svc = get_service()
     out: list[dict] = []
     page_token = None
@@ -186,7 +201,17 @@ def list_folder_children(parent_id: str, page_size: int = 200) -> list[dict]:
         page_token = res.get("nextPageToken")
         if not page_token:
             break
+    _LIST_CACHE[cache_key] = (now, out)
     return out
+
+
+# Cache cho list_folder_images / list_folder_children: { (kind, folder_id): (timestamp, result) }
+_LIST_CACHE: dict = {}
+
+
+def clear_list_cache():
+    """Xoá cache listing (gọi sau khi upload/delete)."""
+    _LIST_CACHE.clear()
 
 
 def find_folder_by_name(parent_id: str, name: str) -> str | None:
