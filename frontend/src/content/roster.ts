@@ -12,7 +12,7 @@ export interface RosterMember {
 export const NAMES: RosterMember[] = [
   { id: 1, name: "Nguyễn Thị Thu Hà", gmail: null, role: 'member' },
   { id: 2, name: "Nguyễn Thị Vân Trang", gmail: null, role: 'member' },
-  { id: 3, name: "Nguyễn Thị Hồng Thuý", gmail: null, role: 'member' },
+  { id: 3, name: "Nguyễn Thị Hồng Thuý", gmail: "taravn.nguyen@gmail.com", role: 'member' },
   { id: 4, name: "Bùi Thị Thu Trang", gmail: null, role: 'member' },
   { id: 5, name: "Nguyễn Tiến Nam", gmail: null, role: 'member' },
   { id: 6, name: "Ngô Đức Thụ", gmail: null, role: 'member' },
@@ -25,7 +25,7 @@ export const NAMES: RosterMember[] = [
   { id: 13, name: "Vũ Anh Dũng", gmail: null, role: 'member' },
   { id: 14, name: "Từ Đức Tài", gmail: null, role: 'member' },
   { id: 15, name: "Nguyễn Đức Phúc", gmail: null, role: 'member' },
-  { id: 16, name: "Hà Quang Hưng", gmail: null, role: 'member' },
+  { id: 16, name: "Hà Quang Hưng", gmail: "hunghq78@gmail.com", role: 'member' },
   { id: 17, name: "Nguyễn Viết Hưng", gmail: null, role: 'member' },
   { id: 18, name: "Nguyễn Ngọc Uyên", gmail: null, role: 'member' },
   { id: 19, name: "Nguyễn Thị Thoa", gmail: null, role: 'member' },
