@@ -43,7 +43,9 @@
     }
 
     const CONFIG = {
-        botUrl: 'https://live.vietbot.vn/embeddable_bot.html',
+        // Bot iframe URL — dùng proxied URL qua nginx để apply theme override
+        // (/chat/embed/* → live.vietbot.vn/* với sub_filter inject theme.css + theme.js)
+        botUrl: '/chat/embed/embeddable_bot.html',
         siteEndpoint: SITE_WS_ENDPOINT,
         width: EXTERNAL_CONFIG.width || '380px',
         height: EXTERNAL_CONFIG.height || '560px',
