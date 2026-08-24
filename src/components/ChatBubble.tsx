@@ -7,6 +7,31 @@ interface ChatMessage {
   content: string;
 }
 
+// ============================================================
+// VietBot Live Widget (widget.js) — load song song với Claude bubble
+// Widget.js tạo bubble + iframe riêng ở góc bottom-LEFT (tránh đè Claude bubble bottom-RIGHT)
+// Style/layout Claude bubble KHÔNG bị ảnh hưởng — chỉ thêm widget.js như 1 lớp chat độc lập
+// ============================================================
+function loadVietBotWidget() {
+  if (typeof window === 'undefined') return;
+  if (document.getElementById('vietbot-widget-loader')) return;
+
+  // Cấu hình widget.js: hiển thị ở bottom-LEFT, không đè lên Claude bubble (bottom-RIGHT)
+  (window as any).VIETBOT_SITE_CONFIG = {
+    position: 'bottom-left',
+    width: '380px',
+    height: '560px',
+    bottom: '80px',
+  };
+
+  const script = document.createElement('script');
+  script.id = 'vietbot-widget-loader';
+  script.src = '/chat/widget.js';
+  script.async = true;
+  script.defer = true;
+  document.body.appendChild(script);
+}
+
 const CHAT_API = 'https://vietbot.vn/api/chat';
 const SYSTEM_PROMPT = `Bạn là trợ lý AI cho website kỷ niệm 30 năm lớp Chuyên Lý 93-96 của trường THPT Lê Quý Đôn – Hà Đông (Hà Nội). Tên đầy đủ: "Chuyên Lý 93-96". Năm học lớp 10 bắt đầu 1993, tốt nghiệp 1996.
 
@@ -62,6 +87,13 @@ export default function ChatBubble() {
     const t = setTimeout(() => setShowHint(false), 6000);
     return () => clearTimeout(t);
   }, []);
+
+  // Lazy-load VietBot live widget (widget.js) — chỉ tạo bubble phụ ở bottom-LEFT,
+  // KHÔNG đụng vào bố cục/style của Claude bubble hiện tại.
+  // Trigger khi user mở bubble lần đầu → giảm tải page load ban đầu.
+  useEffect(() => {
+    if (open) loadVietBotWidget();
+  }, [open]);
 
   useEffect(() => {
     if (scrollRef.current) {
