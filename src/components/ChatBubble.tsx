@@ -9,12 +9,12 @@ function loadVietBotWidget() {
   if (typeof window === 'undefined') return;
   if (document.getElementById('vietbot-widget-loader')) return;
 
-  // Cấu hình widget.js (bottom-right, kích thước chuẩn)
+  // Cấu hình widget.js — đặt ở giữa trang bên phải (vertical center, right edge)
   (window as any).VIETBOT_SITE_CONFIG = {
-    position: 'bottom-right',
+    position: 'middle-right',
     width: '380px',
     height: '560px',
-    bottom: '80px',
+    side: '20px',
   };
 
   const script = document.createElement('script');

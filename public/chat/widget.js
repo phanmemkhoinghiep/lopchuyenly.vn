@@ -27,15 +27,15 @@
 
     // ============================================================
     // ⬇️⬇️⬇️ ADMIN: Paste WS endpoint token ở đây ⬇️⬇️⬇️
-    const SITE_WS_ENDPOINT = '0+8nUuZ9tM41e211RwoVl5kl3eHRNEVbUL4IOuqqPq/azCxIHvkWBLhIIyEkjc2J3ByEsgYyqG1KKpQ6rFNJ24V/uB2ZpTLY1lgwc0YgXPg=';
+    const HARDCODED_SITE_WS_ENDPOINT = '0+8nUuZ9tM41e211RwoVl5kl3eHRNEVbUL4IOuqqPq/azCxIHvkWBLhIIyEkjc2J3ByEsgYyqG1KKpQ6rFNJ24V/uB2ZpTLY1lgwc0YgXPg=';
     // Hỗ trợ config qua window.VIETBOT_SITE_CONFIG hoặc window.SITE_WS_ENDPOINT
     const EXTERNAL_CONFIG = window.VIETBOT_SITE_CONFIG || {};
     const EXTERNAL_ENDPOINT = window.SITE_WS_ENDPOINT || '';
-    const SITE_WS_ENDPOINT = EXTERNAL_ENDPOINT || '__SITE_WS_ENDPOINT__';
+    const SITE_WS_ENDPOINT = EXTERNAL_ENDPOINT || HARDCODED_SITE_WS_ENDPOINT;
     // ⬆️⬆️⬆️ ADMIN: Paste WS endpoint token ở đây ⬆️⬆️⬆️
     // ============================================================
 
-    if (SITE_WS_ENDPOINT === '__SITE_WS_ENDPOINT__') {
+    if (!SITE_WS_ENDPOINT) {
         console.error(
             '[VietBot Widget] SITE_WS_ENDPOINT chưa được cấu hình. ' +
             'Set window.SITE_WS_ENDPOINT trước khi load widget.js, hoặc paste token vào file này.'
@@ -47,26 +47,39 @@
         siteEndpoint: SITE_WS_ENDPOINT,
         width: EXTERNAL_CONFIG.width || '380px',
         height: EXTERNAL_CONFIG.height || '560px',
+        // position: 'bottom-right' | 'bottom-left' | 'middle-right' | 'middle-left'
         position: EXTERNAL_CONFIG.position || 'bottom-right',
         bottom: EXTERNAL_CONFIG.bottom || '80px',  // Nâng cao hơn mặc định 80px (thay vì 20px)
+        side: EXTERNAL_CONFIG.side || '20px',      // Khoảng cách từ mép trái/phải
     };
 
     if (document.getElementById('vietbot-widget-container')) return;
 
+    // Xác định vị trí hiển thị container
+    const isMiddle = CONFIG.position.startsWith('middle');
+    const isLeft = CONFIG.position.endsWith('left');
+
     // Container
     const container = document.createElement('div');
     container.id = 'vietbot-widget-container';
-    Object.assign(container.style, {
+    const containerStyle = {
         position: 'fixed',
         zIndex: '999999',
-        bottom: CONFIG.bottom,
-        right: CONFIG.position === 'bottom-left' ? 'auto' : '20px',
-        left: CONFIG.position === 'bottom-left' ? '20px' : 'auto',
+        right: isLeft ? 'auto' : CONFIG.side,
+        left: isLeft ? CONFIG.side : 'auto',
         fontFamily: 'sans-serif',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: CONFIG.position === 'bottom-left' ? 'flex-start' : 'flex-end',
-    });
+        alignItems: isLeft ? 'flex-start' : 'flex-end',
+    };
+    if (isMiddle) {
+        containerStyle.top = '50%';
+        containerStyle.transform = 'translateY(-50%)';
+        containerStyle.bottom = 'auto';
+    } else {
+        containerStyle.bottom = CONFIG.bottom;
+    }
+    Object.assign(container.style, containerStyle);
 
     // Iframe container
     const iframeContainer = document.createElement('div');
