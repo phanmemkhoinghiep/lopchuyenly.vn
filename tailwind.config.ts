@@ -15,11 +15,11 @@ const config: Config = {
         brush: ['Permanent Marker', '"Be Vietnam Pro"', 'cursive'],
         // font-stamp: chỉ dùng cho text ngắn ASCII (số, mã, label)
         stamp: ['Special Elite', '"Be Vietnam Pro"', 'monospace'],
-        // font-handwriting: VIETNAMESE-SAFE (Be Vietnam Pro có chữ viết tay style)
-        // Cả Dancing Script đều fail ư/ử, nên dùng Be Vietnam Pro italic thay thế
-        handwriting: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
-        // font-cursive: VIETNAMESE-SAFE (Be Vietnam Pro)
-        cursive: ['"Be Vietnam Pro"', 'system-ui', 'cursive'],
+        // font-handwriting: VIETNAMESE-SAFE - Mali (thiết kế bởi Cadson Demak, Thái Lan, support tiếng Việt)
+        // Mali cover đầy đủ Latin Extended (ử, ở, ể, ắ, ấ, ậ, ễ, ổ, ...) - phù hợp với tone hoài niệm
+        handwriting: ['"Mali"', '"Be Vietnam Pro"', 'cursive'],
+        // font-cursive: VIETNAMESE-SAFE (Mali)
+        cursive: ['"Mali"', '"Be Vietnam Pro"', 'cursive'],
       },
       colors: {
         navy: '#1A365D',
