@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogIn, LogOut } from 'lucide-react';
+import { LogIn, LogOut, Home, Newspaper } from 'lucide-react';
 import LogoChuyenLy from '../shared/LogoChuyenLy';
 import { tokens } from '@/styles/tokens';
 import { useAuth } from '@/lib/auth';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Trang chủ' },
+// Nav items — tab đầu tiên dùng icon (không text), các tab sau dùng text label
+const NAV_ITEMS: Array<{ to: string; label?: string; icon?: 'home' | 'news' }> = [
+  { to: '/', icon: 'home' },
+  { to: '/tin-tuc', label: 'Tin tức' },
   { to: '/su-kien', label: 'Sự kiện' },
   { to: '/ky-uc', label: 'Ký Ức' },
   { to: '/ky-yeu', label: 'Kỷ Yếu' },
@@ -55,11 +57,15 @@ export default function Header() {
             <Link
               key={item.to}
               to={item.to}
-              className={`relative font-serif text-[15px] py-2 transition-colors group ${
+              aria-label={item.icon === 'home' ? 'Trang chủ' : item.label}
+              title={item.icon === 'home' ? 'Trang chủ' : item.label}
+              className={`relative font-serif text-[15px] py-2 transition-colors group flex items-center gap-1.5 ${
                 location.pathname === item.to ? 'text-red' : 'text-navy hover:text-red'
               }`}
             >
-              {item.label}
+              {item.icon === 'home' && <Home className="w-[18px] h-[18px]" />}
+              {item.icon === 'news' && <Newspaper className="w-[18px] h-[18px]" />}
+              {item.label && <span>{item.label}</span>}
               <span
                 className={`absolute left-0 right-0 -bottom-0.5 h-[2px] bg-red origin-left transition-transform duration-300 ${
                   location.pathname === item.to ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
@@ -157,11 +163,15 @@ export default function Header() {
                     key={item.to}
                     to={item.to}
                     onClick={() => setMobileOpen(false)}
-                    className={`block px-3 py-3 font-serif text-lg border-b border-paper-deep/50 ${
+                    aria-label={item.icon === 'home' ? 'Trang chủ' : item.label}
+                    title={item.icon === 'home' ? 'Trang chủ' : item.label}
+                    className={`flex items-center gap-2 px-3 py-3 font-serif text-lg border-b border-paper-deep/50 ${
                       location.pathname === item.to ? 'text-red' : 'text-navy'
                     }`}
                   >
-                    {item.label}
+                    {item.icon === 'home' && <Home className="w-5 h-5" />}
+                    {item.icon === 'news' && <Newspaper className="w-5 h-5" />}
+                    {item.label && <span>{item.label}</span>}
                   </Link>
                 ))}
                 {user ? (

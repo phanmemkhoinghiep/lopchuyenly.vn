@@ -7,6 +7,7 @@ import KyYeu from './pages/KyYeu';
 import KyUc from './pages/KyUc';
 import HeQuyChieu from './pages/HeQuyChieu';
 import LienHe from './pages/LienHe';
+import TinTuc from './pages/TinTuc';
 import NotFound from './pages/NotFound';
 import PopupManager from './components/popup/PopupManager';
 
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/ky-uc" element={<KyUc />} />
         <Route path="/he-quy-chieu" element={<HeQuyChieu />} />
         <Route path="/lien-he" element={<LienHe />} />
+        <Route path="/tin-tuc" element={<TinTuc />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <PopupManager />
