@@ -1,6 +1,6 @@
 /**
  * Tin tức — trang tin tức của lớp Chuyên Lý 93-96
- * Dữ liệu lấy từ API backend (GET /tintuc) — bài viết được đăng tự động
+ * Dữ liệu lấy từ API backend (GET /news) — bài viết được đăng tự động
  * bởi n8n bot từ Facebook của trường / các thành viên.
  */
 
@@ -31,7 +31,7 @@ export default function TinTuc() {
 
   useEffect(() => {
     api
-      .get<TinTucPost[]>('/tintuc')
+      .get<TinTucPost[]>('/news')
       .then(setPosts)
       .catch((e: any) => setError(e?.message || 'Lỗi tải tin tức'))
       .finally(() => setLoading(false));
