@@ -1,0 +1,16 @@
+# Secrets — không commit
+.env
+.env.*
+!.env.example
+
+# Build
+dist/
+node_modules/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
