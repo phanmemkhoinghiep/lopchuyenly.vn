@@ -59,4 +59,8 @@ export const api = {
     request<T>(p, { ...(init || {}), method: 'POST', body: JSON.stringify(body) }),
   postForm: <T>(p: string, form: FormData, init?: { headers?: Record<string, string> }) =>
     request<T>(p, { ...(init || {}), method: 'POST', body: form, isForm: true }),
+  patch: <T>(p: string, body: unknown, init?: { headers?: Record<string, string> }) =>
+    request<T>(p, { ...(init || {}), method: 'PATCH', body: JSON.stringify(body) }),
+  delete: <T>(p: string, init?: { headers?: Record<string, string> }) =>
+    request<T>(p, { ...(init || {}), method: 'DELETE' }),
 };
