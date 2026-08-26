@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .core.config import FRONTEND_ORIGIN
-from .routers import auth as auth_router, media as media_router, interact as interact_router, tintuc as tintuc_router
+from .routers import auth as auth_router, media as media_router, interact as interact_router, news as news_router
 
 app = FastAPI(title="Chuyên Lý 93-96 — Web động")
 
@@ -18,7 +18,7 @@ app.add_middleware(
 app.include_router(auth_router.router)
 app.include_router(media_router.router)
 app.include_router(interact_router.router)
-app.include_router(tintuc_router.router)
+app.include_router(news_router.router)
 
 
 @app.get("/")

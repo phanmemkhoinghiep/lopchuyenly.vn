@@ -188,6 +188,85 @@ def get_db():
             "CREATE INDEX IF NOT EXISTS idx_tintuc_published_at "
             "ON tintuc_post(published_at DESC)"
         )
+        # ============================================================
+        # news_category — chuyên mục tin tức (FK từ tintuc_post.category_id)
+        # ============================================================
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS news_category (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                name        TEXT NOT NULL UNIQUE,
+                slug        TEXT NOT NULL UNIQUE,
+                created_at  TEXT NOT NULL
+            )
+        """)
+        _now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
+        conn.execute(
+            "INSERT OR IGNORE INTO news_category (name, slug, created_at) VALUES "
+            "('Tin tức', 'tin-tuc', ?), ('Sự kiện', 'su-kien', ?), ('Kỷ yếu', 'ky-yeu', ?)",
+            (_now, _now, _now),
+        )
+        # ============================================================
+        # tintuc_post — thêm cột status + category_id (migration idempotent)
+        # ============================================================
+        try:
+            conn.execute("ALTER TABLE tintuc_post ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE tintuc_post ADD COLUMN category_id INTEGER REFERENCES news_category(id)")
+        except sqlite3.OperationalError:
+            pass
+        # Backfill category_id từ cột category text cũ (chỉ khi chưa có)
+        conn.execute("""
+            UPDATE tintuc_post SET category_id = (
+                SELECT id FROM news_category WHERE name = tintuc_post.category
+            )
+            WHERE category_id IS NULL
+        """)
+        conn.execute("""
+            UPDATE tintuc_post SET category_id = (
+                SELECT id FROM news_category WHERE name = 'Tin tức'
+            )
+            WHERE category_id IS NULL
+        """)
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_news_status_pub "
+            "ON tintuc_post(status, is_published, published_at DESC)"
+        )
+        # ============================================================
+        # news_moderation_log — log hành động quản trị trên tin tức
+        # ============================================================
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS news_moderation_log (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                post_id     INTEGER NOT NULL,
+                admin_id    INTEGER,
+                admin_name  TEXT NOT NULL,
+                action      TEXT NOT NULL CHECK(action IN ('approve','reject','edit','pending_create','unpublish')),
+                field       TEXT,
+                old_value   TEXT,
+                new_value   TEXT,
+                created_at  TEXT NOT NULL,
+                FOREIGN KEY(post_id) REFERENCES tintuc_post(id)
+            )
+        """)
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_modlog_post "
+            "ON news_moderation_log(post_id, created_at DESC)"
+        )
+        # ============================================================
+        # Promote 3 quản trị viên tin tức (idempotent, match theo gmail)
+        # + sửa typo tên 'Thuý' → 'Thúy'
+        # ============================================================
+        conn.execute("""
+            UPDATE user SET role = 'admin'
+            WHERE gmail IN ('mr.caotheanh@gmail.com', 'hunghq78@gmail.com', 'taravn.nguyen@gmail.com')
+              AND role != 'admin'
+        """)
+        conn.execute("""
+            UPDATE user SET name = 'Nguyễn Thị Hồng Thúy'
+            WHERE gmail = 'taravn.nguyen@gmail.com' AND name != 'Nguyễn Thị Hồng Thúy'
+        """)
         try:
             conn.execute(
                 "ALTER TABLE user ADD COLUMN drive_folder_id TEXT"

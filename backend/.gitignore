@@ -1,0 +1,26 @@
+# Secrets — không commit
+.env
+.env.*
+*.pem
+*.key
+client_secret_*.json
+
+# Runtime
+uvicorn.log
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# DB
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+
+# IDE
+.vscode/
+.idea/
+*.swp
